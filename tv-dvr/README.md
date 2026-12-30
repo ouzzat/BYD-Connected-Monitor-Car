@@ -7,7 +7,7 @@ local (RTSP), avec mosaïque et plein écran. Projet Gradle indépendant du rest
 
 | Touche | Mosaïque | Plein écran |
 | --- | --- | --- |
-| OK | plein écran | |
+| OK | plein écran | format : écran rempli, zoom, proportions d'origine |
 | OK maintenu / Menu | réglages | Menu : réglages |
 | ◀ ▶ | se déplacer, changer de page au bord | caméra précédente / suivante |
 | ▲ ▼ | se déplacer | basculer HD / SD |

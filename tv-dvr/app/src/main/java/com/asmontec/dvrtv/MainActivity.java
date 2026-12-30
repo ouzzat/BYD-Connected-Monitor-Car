@@ -10,6 +10,7 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import org.videolan.libvlc.LibVLC;
 
@@ -28,6 +29,7 @@ public final class MainActivity extends Activity {
     private boolean fullscreen;
     private boolean fullscreenSub;
     private boolean openedSetup;
+    private Toast toast;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -219,6 +221,18 @@ public final class MainActivity extends Activity {
                 if (press && config.cameras.get(selected).hasSub) {
                     fullscreenSub = !fullscreenSub;
                     show();
+                }
+                return true;
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+                if (press) {
+                    config.nextFormat(this);
+                    views.get(0).applyFormat();
+                    if (toast != null) {
+                        toast.cancel();
+                    }
+                    toast = Toast.makeText(this, Config.FORMATS[config.format], Toast.LENGTH_SHORT);
+                    toast.show();
                 }
                 return true;
             case KeyEvent.KEYCODE_BACK:

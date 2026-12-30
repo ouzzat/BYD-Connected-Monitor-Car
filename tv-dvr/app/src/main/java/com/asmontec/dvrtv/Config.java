@@ -26,6 +26,11 @@ final class Config {
     /** Matériel, mais avec copie des images au lieu du rendu direct. */
     static final int DECODE_HARDWARE_COPY = 2;
 
+    /** Formats du plein écran, dans l'ordre où la touche OK les parcourt. */
+    static final String[] FORMATS = {"Écran rempli", "Zoom", "Proportions d'origine"};
+    static final int FORMAT_FILL = 0;
+    static final int FORMAT_ZOOM = 1;
+
     String host = BuildConfig.DEFAULT_HOST;
     int port = 554;
     String user = BuildConfig.DEFAULT_USER;
@@ -38,6 +43,7 @@ final class Config {
     int perPage = 4;
     /** Certaines puces TV (Realtek) n'affichent rien en H.265 : logiciel par défaut. */
     int decoding = DECODE_SOFTWARE;
+    int format = FORMAT_FILL;
     List<DvrScanner.Camera> cameras = new ArrayList<>();
 
     boolean isReady() {
@@ -59,6 +65,7 @@ final class Config {
         c.forcedCount = p.getInt("forcedCount", 0);
         c.perPage = p.getInt("perPage", c.perPage);
         c.decoding = p.getInt("decoding", c.decoding);
+        c.format = p.getInt("format", c.format);
         for (String s : p.getString("cameras", "").split(",")) {
             if (!s.isEmpty()) {
                 c.cameras.add(new DvrScanner.Camera(
@@ -93,6 +100,11 @@ final class Config {
                 .putInt("decoding", decoding)
                 .putString("cameras", cams.toString())
                 .apply();
+    }
+
+    void nextFormat(Context context) {
+        format = (format + 1) % FORMATS.length;
+        prefs(context).edit().putInt("format", format).apply();
     }
 
     private static SharedPreferences prefs(Context context) {

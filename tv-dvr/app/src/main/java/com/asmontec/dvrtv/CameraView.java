@@ -32,7 +32,7 @@ final class CameraView extends FrameLayout {
     private final LibVLC vlc;
     private final Config config;
     private final String url;
-    /** Plein écran : proportions d'origine et son activé. */
+    /** Plein écran : format choisi par l'utilisateur et son activé. */
     private final boolean fullscreen;
 
     private VLCVideoLayout video;
@@ -104,9 +104,7 @@ final class CameraView extends FrameLayout {
         final MediaPlayer p = new MediaPlayer(vlc);
         player = p;
         p.attachViews(video, null, false, false);
-        // Mosaïque : remplir la case. Plein écran : garder les vraies proportions.
-        p.setVideoScale(fullscreen ? MediaPlayer.ScaleType.SURFACE_BEST_FIT
-                : MediaPlayer.ScaleType.SURFACE_FILL);
+        p.setVideoScale(scale());
         p.setEventListener(event -> {
             if (p != player) {
                 return;
@@ -144,6 +142,21 @@ final class CameraView extends FrameLayout {
         p.setMedia(media);
         media.release();
         p.play();
+    }
+
+    /** Applique le format choisi sans couper la vidéo. */
+    void applyFormat() {
+        if (player != null) {
+            player.setVideoScale(scale());
+        }
+    }
+
+    private MediaPlayer.ScaleType scale() {
+        if (!fullscreen || config.format == Config.FORMAT_FILL) {
+            return MediaPlayer.ScaleType.SURFACE_FILL;
+        }
+        return config.format == Config.FORMAT_ZOOM ? MediaPlayer.ScaleType.SURFACE_FIT_SCREEN
+                : MediaPlayer.ScaleType.SURFACE_BEST_FIT;
     }
 
     private void retryLater() {
