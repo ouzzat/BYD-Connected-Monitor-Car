@@ -97,7 +97,11 @@ public final class MainActivity extends Activity {
 
     private int columns() {
         int onPage = Math.min(config.perPage, config.cameras.size());
-        return onPage <= 1 ? 1 : onPage <= 4 ? 2 : 3;
+        if (onPage <= 1) {
+            return 1;
+        }
+        // 7 ou 8 caméras : 4 × 2 plutôt que 3 × 3 avec des cases vides.
+        return onPage <= 4 ? 2 : onPage == 7 || onPage == 8 ? 4 : 3;
     }
 
     private void showGrid() {

@@ -19,7 +19,7 @@ import java.util.List;
 /** Saisie de l'adresse et des identifiants du DVR, puis test de connexion. */
 public final class SetupActivity extends Activity {
     private static final int[] COUNTS = {0, 1, 2, 4, 8, 16, 32};
-    private static final int[] PER_PAGE = {1, 4, 9};
+    private static final int[] PER_PAGE = {1, 4, 8, 9};
 
     private EditText host;
     private EditText port;
