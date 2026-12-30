@@ -21,6 +21,11 @@ import javax.crypto.spec.GCMParameterSpec;
 final class Config {
     private static final String KEY_ALIAS = "dvr_password";
 
+    static final int DECODE_SOFTWARE = 0;
+    static final int DECODE_HARDWARE = 1;
+    /** Matériel, mais avec copie des images au lieu du rendu direct. */
+    static final int DECODE_HARDWARE_COPY = 2;
+
     String host = BuildConfig.DEFAULT_HOST;
     int port = 554;
     String user = BuildConfig.DEFAULT_USER;
@@ -31,6 +36,8 @@ final class Config {
     DvrModel forcedModel;
     int forcedCount;
     int perPage = 4;
+    /** Certaines puces TV (Realtek) n'affichent rien en H.265 : logiciel par défaut. */
+    int decoding = DECODE_SOFTWARE;
     List<DvrScanner.Camera> cameras = new ArrayList<>();
 
     boolean isReady() {
@@ -51,6 +58,7 @@ final class Config {
         c.forcedModel = parseModel(p.getString("forcedModel", null));
         c.forcedCount = p.getInt("forcedCount", 0);
         c.perPage = p.getInt("perPage", c.perPage);
+        c.decoding = p.getInt("decoding", c.decoding);
         for (String s : p.getString("cameras", "").split(",")) {
             if (!s.isEmpty()) {
                 c.cameras.add(new DvrScanner.Camera(
@@ -82,6 +90,7 @@ final class Config {
                 .putString("forcedModel", forcedModel == null ? null : forcedModel.name())
                 .putInt("forcedCount", forcedCount)
                 .putInt("perPage", perPage)
+                .putInt("decoding", decoding)
                 .putString("cameras", cams.toString())
                 .apply();
     }

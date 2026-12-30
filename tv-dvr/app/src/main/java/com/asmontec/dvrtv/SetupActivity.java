@@ -13,6 +13,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** Saisie de l'adresse et des identifiants du DVR, puis test de connexion. */
@@ -27,6 +28,7 @@ public final class SetupActivity extends Activity {
     private Spinner model;
     private Spinner count;
     private Spinner perPage;
+    private Spinner decoding;
     private Button save;
     private TextView status;
     private Thread worker;
@@ -78,6 +80,8 @@ public final class SetupActivity extends Activity {
             sizes.add(String.valueOf(n));
         }
         perPage = spinner(form, "Caméras par écran", sizes, indexOf(PER_PAGE, c.perPage));
+        decoding = spinner(form, "Décodage vidéo", Arrays.asList(
+                "Logiciel (recommandé)", "Matériel", "Matériel avec copie"), c.decoding);
 
         save = new Button(this);
         save.setText("Tester et enregistrer");
@@ -122,6 +126,7 @@ public final class SetupActivity extends Activity {
         c.forcedModel = m == 0 ? null : DvrModel.values()[m - 1];
         c.forcedCount = COUNTS[count.getSelectedItemPosition()];
         c.perPage = PER_PAGE[perPage.getSelectedItemPosition()];
+        c.decoding = decoding.getSelectedItemPosition();
 
         save.setEnabled(false);
         status.setText("Recherche des caméras… (jusqu'à une minute)");

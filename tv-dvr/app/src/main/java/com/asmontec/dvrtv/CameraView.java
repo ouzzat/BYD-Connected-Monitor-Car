@@ -32,19 +32,20 @@ final class CameraView extends FrameLayout {
     private final LibVLC vlc;
     private final Config config;
     private final String url;
-    private final boolean audio;
+    /** Plein écran : proportions d'origine et son activé. */
+    private final boolean fullscreen;
 
     private VLCVideoLayout video;
     private MediaPlayer player;
     private boolean running;
     private long lastProgress;
 
-    CameraView(Context context, LibVLC vlc, Config config, String url, String label, boolean audio) {
+    CameraView(Context context, LibVLC vlc, Config config, String url, String label, boolean fullscreen) {
         super(context);
         this.vlc = vlc;
         this.config = config;
         this.url = url;
-        this.audio = audio;
+        this.fullscreen = fullscreen;
         setBackgroundColor(Color.BLACK);
 
         status = new TextView(context);
@@ -103,7 +104,9 @@ final class CameraView extends FrameLayout {
         final MediaPlayer p = new MediaPlayer(vlc);
         player = p;
         p.attachViews(video, null, false, false);
-        p.setVideoScale(MediaPlayer.ScaleType.SURFACE_FILL);
+        // Mosaïque : remplir la case. Plein écran : garder les vraies proportions.
+        p.setVideoScale(fullscreen ? MediaPlayer.ScaleType.SURFACE_BEST_FIT
+                : MediaPlayer.ScaleType.SURFACE_FILL);
         p.setEventListener(event -> {
             if (p != player) {
                 return;
@@ -125,13 +128,17 @@ final class CameraView extends FrameLayout {
         });
 
         Media media = new Media(vlc, Uri.parse(url));
-        media.setHWDecoderEnabled(true, false);
+        media.setHWDecoderEnabled(config.decoding != Config.DECODE_SOFTWARE, false);
+        if (config.decoding == Config.DECODE_HARDWARE_COPY) {
+            media.addOption(":no-mediacodec-dr");
+            media.addOption(":no-omxil-dr");
+        }
         // Options séparées plutôt que dans l'adresse : aucun souci avec « @ » dans le mot de passe.
         media.addOption(":rtsp-user=" + config.user);
         media.addOption(":rtsp-pwd=" + config.pass);
         media.addOption(":rtsp-tcp");
         media.addOption(":network-caching=600");
-        if (!audio) {
+        if (!fullscreen) {
             media.addOption(":no-audio");
         }
         p.setMedia(media);
