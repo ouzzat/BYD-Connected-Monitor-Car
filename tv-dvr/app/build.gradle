@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Valeurs préremplies facultatives, lues dans local.properties (jamais versionné) :
+//   dvr.host=192.168.x.x
+//   dvr.user=admin
+// Le mot de passe n'est volontairement pas accepté ici : il se saisit sur la TV.
+def local = new Properties()
+def localFile = rootProject.file('local.properties')
+if (localFile.exists()) {
+    localFile.withInputStream { local.load(it) }
+}
+
+android {
+    namespace 'com.asmontec.dvrtv'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.asmontec.dvrtv'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+        buildConfigField 'String', 'DEFAULT_HOST', "\"${local.getProperty('dvr.host', '')}\""
+        buildConfigField 'String', 'DEFAULT_USER', "\"${local.getProperty('dvr.user', 'admin')}\""
+        ndk {
+            // Google TV : ARM uniquement, 32 bits sur la plupart des modèles.
+            abiFilters 'armeabi-v7a', 'arm64-v8a'
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'org.videolan.android:libvlc-all:3.6.5'
+    testImplementation 'junit:junit:4.13.2'
+}
